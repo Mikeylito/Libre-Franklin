@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATM Withdrawal Calculator</title>
+  <style>
+    @font-face {
+      font-family: 'Libre Franklin';
+      src: url('../fonts/TTF/LibreFranklin-Regular.ttf') format('truetype');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Libre Franklin';
+      src: url('../fonts/TTF/LibreFranklin-Bold.ttf') format('truetype');
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: 'Libre Franklin';
+      src: url('../fonts/TTF/LibreFranklin-Light.ttf') format('truetype');
+      font-weight: 300;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Libre Franklin', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      font-weight: 300;
+      color: #6b7280;
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .currency-select {
+      padding: 12px 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: #1a1a2e;
+      background: #f9fafb;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .currency-select:focus {
+      border-color: #6366f1;
+    }
+
+    .amount-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1.125rem;
+      color: #1a1a2e;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .amount-input:focus {
+      border-color: #6366f1;
+    }
+
+    .amount-input.error {
+      border-color: #ef4444;
+    }
+
+    .error-msg {
+      font-size: 0.8rem;
+      color: #ef4444;
+      margin-top: -12px;
+      margin-bottom: 16px;
+      min-height: 18px;
+    }
+
+    .calc-btn {
+      width: 100%;
+      padding: 14px;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .calc-btn:hover { background: #4f46e5; }
+    .calc-btn:active { transform: scale(0.98); }
+
+    .result {
+      margin-top: 28px;
+      display: none;
+    }
+
+    .result.visible { display: block; }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+
+    .result-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #374151;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .result-total {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #6366f1;
+    }
+
+    .denominations {
+      list-style: none;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .denom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid #f3f4f6;
+      transition: background 0.15s;
+    }
+
+    .denom-row:last-child { border-bottom: none; }
+    .denom-row:hover { background: #f9fafb; }
+
+    .denom-row.zero { opacity: 0.35; }
+
+    .denom-label {
+      font-size: 0.95rem;
+      color: #374151;
+    }
+
+    .denom-count {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #1a1a2e;
+      background: #eef2ff;
+      border-radius: 20px;
+      padding: 2px 12px;
+      min-width: 36px;
+      text-align: center;
+    }
+
+    .denom-row.zero .denom-count {
+      background: #f3f4f6;
+      color: #9ca3af;
+    }
+
+    .summary {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: #f0fdf4;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      color: #166534;
+    }
+
+    .summary span { font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Withdrawal Calculator</h1>
+    <p class="subtitle">Find the minimum number of bills for your amount</p>
+
+    <label for="amount">Withdrawal Amount</label>
+    <div class="input-row">
+      <select class="currency-select" id="currency" onchange="updateDenominations()">
+        <option value="USD">USD $</option>
+        <option value="EUR">EUR €</option>
+        <option value="GBP">GBP £</option>
+      </select>
+      <input
+        class="amount-input"
+        id="amount"
+        type="number"
+        min="1"
+        step="1"
+        placeholder="e.g. 285"
+        oninput="clearError()"
+        onkeydown="if(event.key==='Enter') calculate()"
+      />
+    </div>
+    <div class="error-msg" id="error"></div>
+
+    <button class="calc-btn" onclick="calculate()">Calculate</button>
+
+    <div class="result" id="result">
+      <div class="result-header">
+        <span class="result-title">Bills Breakdown</span>
+        <span class="result-total" id="result-total"></span>
+      </div>
+      <ul class="denominations" id="denom-list"></ul>
+      <div class="summary">
+        Total bills: <span id="bill-count"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CURRENCIES = {
+      USD: {
+        symbol: '$',
+        denominations: [100, 50, 20, 10, 5, 1],
+        labels: {100:'$100 bill',50:'$50 bill',20:'$20 bill',10:'$10 bill',5:'$5 bill',1:'$1 bill'}
+      },
+      EUR: {
+        symbol: '€',
+        denominations: [500, 200, 100, 50, 20, 10, 5],
+        labels: {500:'€500 note',200:'€200 note',100:'€100 note',50:'€50 note',20:'€20 note',10:'€10 note',5:'€5 note'}
+      },
+      GBP: {
+        symbol: '£',
+        denominations: [50, 20, 10, 5],
+        labels: {50:'£50 note',20:'£20 note',10:'£10 note',5:'£5 note'}
+      }
+    };
+
+    function updateDenominations() {
+      document.getElementById('result').classList.remove('visible');
+      clearError();
+    }
+
+    function clearError() {
+      document.getElementById('error').textContent = '';
+      document.getElementById('amount').classList.remove('error');
+    }
+
+    function calculate() {
+      const currency = document.getElementById('currency').value;
+      const rawValue = document.getElementById('amount').value.trim();
+      const amount = parseInt(rawValue, 10);
+      const { symbol, denominations, labels } = CURRENCIES[currency];
+
+      if (!rawValue || isNaN(amount) || amount <= 0) {
+        document.getElementById('error').textContent = 'Please enter a valid positive amount.';
+        document.getElementById('amount').classList.add('error');
+        document.getElementById('result').classList.remove('visible');
+        return;
+      }
+
+      const smallestDenom = denominations[denominations.length - 1];
+      if (amount % smallestDenom !== 0) {
+        document.getElementById('error').textContent =
+          `Amount must be a multiple of ${symbol}${smallestDenom} for ${currency}.`;
+        document.getElementById('amount').classList.add('error');
+        document.getElementById('result').classList.remove('visible');
+        return;
+      }
+
+      // Greedy algorithm for minimum bills
+      let remaining = amount;
+      const counts = {};
+      for (const denom of denominations) {
+        counts[denom] = Math.floor(remaining / denom);
+        remaining %= denom;
+      }
+
+      const totalBills = Object.values(counts).reduce((a, b) => a + b, 0);
+
+      document.getElementById('result-total').textContent = symbol + amount.toLocaleString();
+
+      const list = document.getElementById('denom-list');
+      list.innerHTML = '';
+      for (const denom of denominations) {
+        const li = document.createElement('li');
+        li.className = 'denom-row' + (counts[denom] === 0 ? ' zero' : '');
+        li.innerHTML = `
+          <span class="denom-label">${labels[denom]}</span>
+          <span class="denom-count">× ${counts[denom]}</span>
+        `;
+        list.appendChild(li);
+      }
+
+      document.getElementById('bill-count').textContent = totalBills;
+      document.getElementById('result').classList.add('visible');
+    }
+  </script>
+</body>
+</html>
